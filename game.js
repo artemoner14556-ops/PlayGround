@@ -1,0 +1,58 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const host=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x090f18);scene.fog=new THREE.FogExp2(0x090f18,.018);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);camera.position.set(0,2.8,9);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x91cfff,0x18202a,1.5));const sun=new THREE.DirectionalLight(0xc8e7ff,3);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);const red=new THREE.PointLight(0xff3048,8,35);red.position.set(13,5,-10);scene.add(red);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0x111923,roughness:.78,metalness:.15}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(180,90,0x284357,0x162735);grid.position.y=.012;scene.add(grid);
+
+// rooftop architecture
+for(let i=-70;i<75;i+=12){const h=12+((i*7)%17+17)%17;const b=new THREE.Mesh(new THREE.BoxGeometry(9,h,9),new THREE.MeshStandardMaterial({color:0x1a2630,roughness:.72,metalness:.25}));b.position.set(i,h/2,-35-Math.abs((i*13)%18));b.castShadow=b.receiveShadow=true;scene.add(b);}
+for(let i=0;i<18;i++){const x=(i%6)*12-30,z=-i*9+20;const pyl=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,8,6),new THREE.MeshStandardMaterial({color:0x263b49,metalness:.7,roughness:.38}));pyl.position.set(x,4,z);pyl.castShadow=true;scene.add(pyl);}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(6,.12,8,48),new THREE.MeshBasicMaterial({color:0xff3b4f,transparent:true,opacity:.8}));ring.position.set(0,7,-18);scene.add(ring);
+
+// stylized hero
+const hero=new THREE.Group();const suit=new THREE.MeshStandardMaterial({color:0x101a27,roughness:.38,metalness:.3});const redMat=new THREE.MeshStandardMaterial({color:0xb41424,roughness:.38,metalness:.15});
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.72,1.25,5,10),suit);torso.position.y=1.5;torso.castShadow=true;hero.add(torso);const chest=new THREE.Mesh(new THREE.BoxGeometry(.78,.25,.12),redMat);chest.position.set(0,1.8,.65);hero.add(chest);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.48,20,16),redMat);head.position.set(0,3.05,.12);head.scale.z=.82;head.castShadow=true;hero.add(head);const lensMat=new THREE.MeshStandardMaterial({color:0xbfeaff,emissive:0x67b9e4,emissiveIntensity:.8,roughness:.1});for(const s of [-1,1]){const lens=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),lensMat);lens.position.set(s*.22,3.1,.48);lens.scale.set(.7,1.15,.25);lens.rotation.z=s*.35;hero.add(lens)}
+for(const s of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.22,1.15,4,8),redMat);arm.position.set(s*.95,1.65,0);arm.rotation.z=s*.18;arm.castShadow=true;hero.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.28,1.35,4,8),suit);leg.position.set(s*.38,.55,-.05);leg.rotation.z=s*.08;leg.castShadow=true;hero.add(leg)}
+hero.position.set(-7,0,3);scene.add(hero);
+
+const drones=[];for(let i=0;i<9;i++){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.OctahedronGeometry(.55),new THREE.MeshStandardMaterial({color:0x26384a,emissive:0x0a1d2b,metalness:.8,roughness:.25}));g.add(body);const eye=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0xff3048}));eye.position.z=.5;g.add(eye);g.position.set((i%3-1)*7,2.2+Math.sin(i)*1.3,-8-i*4);g.userData.dead=false;scene.add(g);drones.push(g)}
+
+let playing=false,keys={},yaw=0,pitch=0,health=100,ammo=100,kills=0,lastShot=0,mouseLocked=false;
+const menu=document.getElementById('menu'),hud=document.getElementById('hud');
+function start(){playing=true;menu.classList.add('hidden');hud.style.display='block';renderer.domElement.requestPointerLock?.();}
+document.getElementById('play').onclick=start;
+document.addEventListener('pointerlockchange',()=>mouseLocked=(document.pointerLockElement===renderer.domElement));
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape'&&playing){playing=false;menu.classList.remove('hidden');hud.style.display='none';document.exitPointerLock?.()}});window.addEventListener('keyup',e=>keys[e.code]=false);
+window.addEventListener('mousemove',e=>{if(playing&&mouseLocked){yaw-=e.movementX*.0025;pitch-=e.movementY*.0021;pitch=Math.max(-.55,Math.min(.55,pitch))}});
+
+function shoot(){const now=performance.now();if(now-lastShot<110||ammo<=0)return;lastShot=now;ammo-=2;document.getElementBy('ammo');document.getElementById('ammo').style.width=ammo+'%';
+ const dir=new THREE.Vector3();camera.getWorldDirection(dir);const origin=camera.position.clone();const ray=new THREE.Raycaster(origin,dir,.1,100);const hit=ray.intersectObjects(drones,false)[0];if(hit){let d=hit.object.parent;if(!d.userData.dead){d.userData.dead=true;d.visible=false;kills++;document.getElementById('kills').textContent=String(kills).padStart(3,'0')+' / 12';toast(kills>=9?'Сектор очищен':'Уничтожение подтверждено')}}
+ const flash=new THREE.PointLight(0x70cfff,12,8);flash.position.copy(origin);scene.add(flash);setTimeout(()=>scene.remove(flash),40)
+}
+window.addEventListener('mousedown',e=>{if(playing){if(!mouseLocked)renderer.domElement.requestPointerLock?.();else shoot()}});
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(el.hide);el.hide=setTimeout(()=>el.style.display='none',1300)}
+
+// Forge: 10 categories x 60 variants = 600
+const categories=['ЯДЕРНЫЙ БЛОК','КАБЕЛЬНЫЙ ТРИГГЕР','ПРИЦЕЛЫ','МАГАЗИНЫ','СТВОЛЫ','ТОРМОЗЫ','ДАТЧИКИ','ГЕНЕРАТОРЫ','МОДУЛИ ПОЛЕТА','НАВЕСНОЕ'];
+const icons=['◆','⌁','◉','▥','—','◒','⌾','✦','△','⬡'];
+const types=document.getElementById('types'),parts=document.getElementById('parts');
+let activeType=0;
+function renderTypes(){types.innerHTML='';categories.forEach((c,i)=>{const el=document.createElement('div');el.className='type'+(i===activeType?' active':'');el.textContent=c+' 60';el.onclick=()=>{activeType=i;renderTypes();renderParts()};types.appendChild(el)})}
+function renderParts(){parts.innerHTML='';for(let i=0;i<9;i++){const n=activeType*60+i*6+1;const el=document.createElement('div');el.className='part'+(i===0?' selected':'');el.innerHTML=`<i>${icons[activeType]}</i><b>${cName(activeType)} ${n}</b>`;el.onclick=()=>{document.querySelectorAll('.part').forEach(p=>p.classList.remove('selected'));el.classList.add('selected');document.getElementById('partName').textContent=cName(activeType)+' '+n;document.getElementById('st1').style.width=(35+(n*7)%65)+'%';document.getElementById('st2').style.width=(30+(n*11)%68)+'%';document.getElementById('st3').style.width=(40+(n*5)%58)+'%'};parts.appendChild(el)}}
+function cName(i){return ['PHASE','TETHER','HEX','VOLT','RAIL','VECTOR','SONAR','ARC','GLIDE','WEB'][i]}
+renderTypes();renderParts();
+const forge=document.getElementById('forge');document.getElementById('forgeBtn').onclick=()=>forge.style.display='block';document.getElementById('closeForge').onclick=()=>forge.style.display='none';document.getElementById('equip').onclick=()=>{forge.style.display='none';toast('Деталь установлена')};
+
+function animate(t){requestAnimationFrame(animate);const dt=Math.min(.02,(t-(animate.last||t))*.001);animate.last=t;
+ hero.position.y=Math.sin(t*.0018)*.04;hero.rotation.y=-.25+Math.sin(t*.0005)*.08;
+ drones.forEach((d,i)=>{if(!d.userData.dead){d.rotation.y+=dt*.9;d.position.y+=Math.sin(t*.001+i)*.003;d.lookAt(camera.position)}});
+ ring.rotation.z=t*.0002;
+ if(playing){const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let move=new THREE.Vector3();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyD)move.add(right);if(keys.KeyA)move.sub(right);if(move.lengthSq())camera.position.add(move.normalize().multiplyScalar(dt*7));camera.position.y=2.8;camera.rotation.set(pitch,yaw,0,'YXZ')}
+ renderer.render(scene,camera)}animate(0);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
