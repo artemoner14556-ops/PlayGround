@@ -44,9 +44,9 @@ if(joystick){const joy=e=>{const r=joystick.getBoundingClientRect();const t=e.to
 document.getElementById('touchShoot')?.addEventListener('touchstart',e=>{e.preventDefault();shoot()},{passive:false});document.getElementById('touchJump')?.addEventListener('touchstart',e=>{e.preventDefault();keys.Space=true;setTimeout(()=>keys.Space=false,260)},{passive:false});document.getElementById('touchSwing')?.addEventListener('touchstart',e=>{e.preventDefault();shoot()},{passive:false});
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(el.hide);el.hide=setTimeout(()=>el.style.display='none',1300)}
 
-// Forge: 10 categories x 60 variants = 600
-const categories=['КОРПУСЫ','ПРИЕМНИКИ','КАТУШКИ','ТРИГГЕРЫ','СТВОЛЫ','ТОРМОЗЫ','ДАТЧИКИ','ГЕНЕРАТОРЫ','КАНАТЫ','КРЕПЛЕНИЯ'];
-const icons=['◆','⌁','◉','▥','—','◒','⌾','✦','△','⬡'];
+// Wrist-mounted web launcher: 9 modules x 60 variants = 540 parts
+const categories=['МАТЕРИНСКАЯ ПЛАТА','БАК','ПРОЦЕССОР','НАСОС','СПУСКОВОЙ МЕХАНИЗМ','ДУЛО','КУЛЕР','ИСТОЧНИК ПИТАНИЯ','КРЕПЛЁЖ НА ЗАПЯСТЬЕ'];
+const icons=['▦','▤','⬢','◉','⌘','▱','❋','ϟ','⬡'];
 const types=document.getElementById('types'),parts=document.getElementById('parts');
 let activeType=0,selectedPart=null;
 const assembly={strength:76,speed:58,stability:82,range:55};
@@ -56,7 +56,7 @@ function updateAssembly(){assembly.strength=76;assembly.speed=58;assembly.stabil
 function renderTypes(){types.innerHTML='';categories.forEach((c,i)=>{const el=document.createElement('div');el.className='type'+(i===activeType?' active':'');el.textContent=c+' 60';el.onclick=()=>{activeType=i;owned=false;renderTypes();renderParts()};types.appendChild(el)})}
 function renderParts(){parts.innerHTML='';for(let i=0;i<9;i++){const n=activeType*60+i*6+1;const s=partStats(n,activeType);const el=document.createElement('div');el.className='part texture-card'+(i===0?' selected':'');el.innerHTML=`<span class="shop-tag">${(n*137%850)+150} КР</span><i>${icons[activeType]}</i><b class="shop-name">${cName(activeType)} ${n}</b><small>${['титан','карбон','латунь','алюминий','резина','сталь'][n%6]} · +${s.strength}С +${s.speed}В</small>`;el.onclick=()=>{document.querySelectorAll('.part').forEach(p=>p.classList.remove('selected'));el.classList.add('selected');selectedPart=n;document.getElementById('partName').textContent=cName(activeType)+' '+n;updatePreviewStats(n)};parts.appendChild(el)};selectedPart=activeType*60+1}
 function updatePreviewStats(n){const s=partStats(n,activeType);document.getElementById('st1').style.width=Math.min(100,assembly.strength+s.strength)+'%';document.getElementById('st2').style.width=Math.min(100,assembly.speed+s.speed)+'%';document.getElementById('st3').style.width=Math.min(100,assembly.stability+s.stability)+'%'}
-function cName(i){return ['PHASE','TETHER','HEX','VOLT','RAIL','VECTOR','SONAR','ARC','GLIDE','WEB'][i]}
+function cName(i){return ['MB','TANK','CPU','PUMP','TRIGGER','BARREL','COOLER','POWER','WRIST'][i]}
 renderTypes();renderParts();
 const forge=document.getElementById('forge');let owned=false,installed=false;document.getElementById('forgeBtn').onclick=()=>forge.style.display='block';document.getElementById('closeForge').onclick=()=>forge.style.display='none';document.getElementById('buyPart').onclick=()=>{owned=true;toast('Деталь '+(selectedPart||1)+' куплена')};document.getElementById('equip').onclick=()=>{if(!owned){toast('Сначала купите выбранную деталь');return}equipped[activeType]=selectedPart;owned=false;installed=true;const mount=document.getElementById('mountPart');mount.classList.add('attached');mount.style.background='linear-gradient(135deg,#9fb6bf,#26343d)';document.querySelectorAll('.bolt').forEach(b=>b.classList.add('turning'));updateAssembly();setTimeout(()=>document.querySelectorAll('.bolt').forEach(b=>b.classList.remove('turning')),1000);toast('Крепление установлено и параметры сборки обновлены')};
 const costumes=[['Классика',0xb41424,0x101a27],['Комикс 616',0xd62a28,0x17243a],['Кино — железный',0xa51b29,0x1d2634],['Scarlet',0xbd2b30,0x8d1d25],['Symbiote',0x111119,0x25252d],['Noir',0x2d2d31,0x111216],['Advanced',0xd13a43,0x191d24],['Miles',0x15171c,0xd71e32],['Future',0x9f1b2d,0x262f3b],['Spider-UK',0x1a5587,0xd32d39],['2099',0x16475f,0x9a1724],['Pavitr',0xff7b43,0x1748a1]];
