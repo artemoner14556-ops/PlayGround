@@ -10,6 +10,7 @@
     canvas{display:block}#game{position:fixed;inset:0} 
     .grain{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.11;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E")}
     #menu{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;padding:38px 58px 34px;background:linear-gradient(90deg,rgba(3,7,15,.94) 0%,rgba(3,7,15,.68) 42%,transparent 72%)}
+    #costumes{position:fixed;z-index:31;right:28px;top:95px;width:310px;display:none;background:rgba(5,10,22,.94);border:1px solid #29445b;padding:16px}.costume-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.costume{height:74px;border:1px solid #29445b;background:linear-gradient(135deg,#182638,#090d15);color:#b9cad7;font-size:10px;cursor:pointer;display:flex;align-items:end;padding:8px}.costume.active{border-color:#71c7ff;box-shadow:inset 0 -3px #71c7ff}
     #menu.hidden{display:none}.topbar{display:flex;justify-content:flex-end;gap:22px;color:#91a4b9;font-size:11px;letter-spacing:2px}.topbar b{color:#fff}
     .brand{margin-top:-20px}.brand small{display:block;color:var(--cyan);font-size:12px;letter-spacing:8px;margin:0 0 8px 5px}.brand h1{margin:0;font-size:72px;line-height:.82;letter-spacing:-5px;font-style:italic;text-transform:uppercase;text-shadow:0 0 30px rgba(95,181,255,.18)}
     .brand h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px #eef8ff}.brand h1 em{color:var(--red);font-style:normal;-webkit-text-stroke:0}
@@ -31,14 +32,15 @@
     <div class="brand"><small>ПРОТОКОЛ</small><h1>SPIDER<em>//</em><span>FORGE</span></h1></div>
     <div class="menu-content"><nav class="nav">
       <button class="active" id="play"><i>01</i> НАЧАТЬ ОПЕРАЦИЮ <strong>›</strong></button>
-      <button id="forgeBtn"><i>02</i> КОМБАЙНЕР <strong>600</strong></button>
-      <button id="intel"><i>03</i> ДОСЬЕ <strong>—</strong></button>
+      <button id="forgeBtn"><i>02</i> СОБРАТЬ ПАУТИНОСТРЕЛ <strong>600</strong></button>
+      <button id="costumeBtn"><i>03</i> КОСТЮМЫ <strong>12</strong></button>
       <button id="settings"><i>04</i> НАСТРОЙКИ <strong>⚙</strong></button>
     </nav></div>
     <div class="bottomline"><div class="status">СИСТЕМЫ ОНЛАЙН<br><b>МИРОВОЙ РЕЙНДЖ</b></div><div><b>ESC</b> НАЗАД &nbsp;&nbsp; <b>ENTER</b> ВЫБРАТЬ</div></div>
   </section>
   <div id="hud"><div class="hud-top"><div class="mission">АКТИВНАЯ МИССИЯ<b>НЕЙТРАЛИЗОВАТЬ ДРОНЫ</b></div><div class="score">РАДИОСИЛА <b id="kills">000 / 12</b></div></div><div id="crosshair"></div><div class="bars"><div class="bar"><i id="health" style="width:100%"></i></div><div class="bar ammo"><i id="ammo"></i></div></div><div class="abilities"><span>Q</span><span>E</span><span>⇧</span></div><div id="damage"></div><div class="toast" id="toast"></div></div>
-  <div id="forge"><div class="forge-title"><h2>АРМОРИ // КОМБАЙНЕР</h2><button id="closeForge">×</button></div><div class="forge-grid"><div class="types" id="types"></div><div class="parts" id="parts"></div><div class="stats"><h3 id="partName">PHASE SHOT 21</h3><div class="stat"><label>УРОН</label><div><i id="st1" style="width:76%"></i></div></div><div class="stat"><label>СКОРОСТРЕЛЬНОСТЬ</label><div><i id="st2" style="width:58%"></i></div></div><div class="stat"><label>СТАБИЛЬНОСТЬ</label><div><i id="st3" style="width:82%"></i></div></div></div></div><button class="equip" id="equip">УСТАНОВИТЬ</button></div>
+  <div id="forge"><div class="forge-title"><h2>АРМОРИ // ПАУТИНОСТРЕЛЫ</h2><button id="closeForge">×</button></div><div class="forge-grid"><div class="types" id="types"></div><div class="parts" id="parts"></div><div class="stats"><h3 id="partName">TETHER CORE 21</h3><div class="stat"><label>СИЛА ПАУТИНЫ</label><div><i id="st1" style="width:76%"></i></div></div><div class="stat"><label>СКОРОСТЬ ВЫСТРЕЛА</label><div><i id="st2" style="width:58%"></i></div></div><div class="stat"><label>СТАБИЛЬНОСТЬ ТРОСА</label><div><i id="st3" style="width:82%"></i></div></div></div></div><button class="equip" id="equip">ПОДКЛЮЧИТЬ В КОРПУС</button></div>
+  <div id="costumes"><div class="forge-title"><h2>КОСТЮМЫ</h2><button id="closeCostumes">×</button></div><div class="costume-grid" id="costumeGrid"></div></div>
   <script type="module" src="game.js"></script>
 </body>
 </html>
