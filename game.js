@@ -1,12 +1,12 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const host=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x090f18);scene.fog=new THREE.FogExp2(0x090f18,.018);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x88b9d8);scene.fog=new THREE.FogExp2(0x91bdd8,.008);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);camera.position.set(0,2.8,9);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0x91cfff,0x18202a,1.5));const sun=new THREE.DirectionalLight(0xc8e7ff,3);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);const red=new THREE.PointLight(0xff3048,8,35);red.position.set(13,5,-10);scene.add(red);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0x111923,roughness:.78,metalness:.15}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x61727a,2.2));const sun=new THREE.DirectionalLight(0xfff1cf,4.2);sun.position.set(-28,38,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-80;sun.shadow.camera.right=80;sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0x4a5559,roughness:.55,metalness:.12}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(180,90,0x284357,0x162735);grid.position.y=.012;scene.add(grid);
 
 // realistic dense city massing
@@ -41,15 +41,15 @@ window.addEventListener('mousedown',e=>{if(playing){if(!mouseLocked)renderer.dom
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(el.hide);el.hide=setTimeout(()=>el.style.display='none',1300)}
 
 // Forge: 10 categories x 60 variants = 600
-const categories=['ЯДЕРНЫЙ БЛОК','КАБЕЛЬНЫЙ ТРИГГЕР','ПРИЦЕЛЫ','МАГАЗИНЫ','СТВОЛЫ','ТОРМОЗЫ','ДАТЧИКИ','ГЕНЕРАТОРЫ','МОДУЛИ ПОЛЕТА','НАВЕСНОЕ'];
+const categories=['КОРПУСЫ','ПРИЕМНИКИ','КАТУШКИ','ТРИГГЕРЫ','СТВОЛЫ','ТОРМОЗЫ','ДАТЧИКИ','ГЕНЕРАТОРЫ','КАНАТЫ','КРЕПЛЕНИЯ'];
 const icons=['◆','⌁','◉','▥','—','◒','⌾','✦','△','⬡'];
 const types=document.getElementById('types'),parts=document.getElementById('parts');
-let activeType=0;
+let activeType=0,selectedPart=null;
 function renderTypes(){types.innerHTML='';categories.forEach((c,i)=>{const el=document.createElement('div');el.className='type'+(i===activeType?' active':'');el.textContent=c+' 60';el.onclick=()=>{activeType=i;renderTypes();renderParts()};types.appendChild(el)})}
-function renderParts(){parts.innerHTML='';for(let i=0;i<9;i++){const n=activeType*60+i*6+1;const el=document.createElement('div');el.className='part'+(i===0?' selected':'');el.innerHTML=`<i>${icons[activeType]}</i><b>${cName(activeType)} ${n}</b>`;el.onclick=()=>{document.querySelectorAll('.part').forEach(p=>p.classList.remove('selected'));el.classList.add('selected');document.getElementById('partName').textContent=cName(activeType)+' '+n;document.getElementById('st1').style.width=(35+(n*7)%65)+'%';document.getElementById('st2').style.width=(30+(n*11)%68)+'%';document.getElementById('st3').style.width=(40+(n*5)%58)+'%'};parts.appendChild(el)}}
+function renderParts(){parts.innerHTML='';for(let i=0;i<9;i++){const n=activeType*60+i*6+1;const el=document.createElement('div');el.className='part texture-card'+(i===0?' selected':'');el.innerHTML=`<span class="shop-tag">${(n*137%850)+150} КР</span><i>${icons[activeType]}</i><b class="shop-name">${cName(activeType)} ${n}</b><small>${['титан','карбон','латунь','алюминий','резина','сталь'][n%6]} · текстура ${n%8+1}</small>`;el.onclick=()=>{document.querySelectorAll('.part').forEach(p=>p.classList.remove('selected'));el.classList.add('selected');selectedPart=n;document.getElementById('partName').textContent=cName(activeType)+' '+n;document.getElementById('st1').style.width=(35+(n*7)%65)+'%';document.getElementById('st2').style.width=(30+(n*11)%68)+'%';document.getElementById('st3').style.width=(40+(n*5)%58)+'%'};parts.appendChild(el)};selectedPart=activeType*60+1}
 function cName(i){return ['PHASE','TETHER','HEX','VOLT','RAIL','VECTOR','SONAR','ARC','GLIDE','WEB'][i]}
 renderTypes();renderParts();
-const forge=document.getElementById('forge');document.getElementById('forgeBtn').onclick=()=>forge.style.display='block';document.getElementById('closeForge').onclick=()=>forge.style.display='none';document.getElementById('equip').onclick=()=>{forge.style.display='none';toast('Деталь подключена к корпусу')};
+const forge=document.getElementById('forge');let owned=false,installed=false;document.getElementById('forgeBtn').onclick=()=>forge.style.display='block';document.getElementById('closeForge').onclick=()=>forge.style.display='none';document.getElementById('buyPart').onclick=()=>{owned=true;toast('Деталь '+(selectedPart||1)+' куплена')};document.getElementById('equip').onclick=()=>{if(!owned){toast('Сначала купите выбранную деталь');return}const mount=document.getElementById('mountPart');mount.classList.add('attached');mount.style.background='linear-gradient(135deg,#9fb6bf,#26343d)';document.querySelectorAll('.bolt').forEach(b=>b.classList.add('turning'));installed=true;setTimeout(()=>document.querySelectorAll('.bolt').forEach(b=>b.classList.remove('turning')),1000);toast('Крепление установлено и болты закручены')};
 const costumes=[['Классика',0xb41424,0x101a27],['Комикс 616',0xd62a28,0x17243a],['Кино — железный',0xa51b29,0x1d2634],['Scarlet',0xbd2b30,0x8d1d25],['Symbiote',0x111119,0x25252d],['Noir',0x2d2d31,0x111216],['Advanced',0xd13a43,0x191d24],['Miles',0x15171c,0xd71e32],['Future',0x9f1b2d,0x262f3b],['Spider-UK',0x1a5587,0xd32d39],['2099',0x16475f,0x9a1724],['Pavitr',0xff7b43,0x1748a1]];
 const costumeGrid=document.getElementById('costumeGrid');costumes.forEach((c,i)=>{const el=document.createElement('button');el.className='costume'+(i===0?' active':'');el.innerHTML=`<span style="color:${'#'+c[1].toString(16).padStart(6,'0')}">◆</span>&nbsp; ${c[0]}`;el.onclick=()=>{document.querySelectorAll('.costume').forEach(p=>p.classList.remove('active'));el.classList.add('active');suit.color.setHex(c[2]);redMat.color.setHex(c[1]);toast(c[0]+': костюм активен')};costumeGrid.appendChild(el)});
 const costumesPanel=document.getElementById('costumes');document.getElementById('costumeBtn').onclick=()=>costumesPanel.style.display='block';document.getElementById('closeCostumes').onclick=()=>costumesPanel.style.display='none';
